@@ -90,14 +90,15 @@ FEATURE_LABELS = {
 
 PAGES = [
     ("Overview", "🏠"),
+    ("Geospatial Map", "🗺️"),
     ("3D Terrain & Movement", "🏔️"),
     ("Displacement Analysis", "📊"),
     ("Cross-Section", "📐"),
     ("Hotspots", "🎯"),
     ("AI Forecast", "🤖"),
     ("Real Sensor Forecast", "📡"),
+    ("Rain & Temp Prediction Lab", "🌩️"),
     ("What-If Scenarios", "🎛️"),
     ("Prediction & Alerts", "⚠️"),
     ("Visualization Gallery", "🖼️"),
-    ("About the Data", "📘"),
 ]

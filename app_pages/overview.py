@@ -16,7 +16,7 @@ from src.data.loader import (
 from src.data.validation import validate_datasets
 from src.ui.components import render_kpi_card, render_page_header
 from src.visualization.charts import make_rainfall_displacement_timeline
-from src.visualization.heatmaps import make_heatmap
+from src.visualization.geomap import build_geospatial_prediction_map
 
 
 def render(navigate_to) -> None:
@@ -58,12 +58,12 @@ def render(navigate_to) -> None:
 
     col_left, col_right = st.columns([1.15, 1.0])
     with col_left:
-        fig_map = make_heatmap(
-            x_grid,
-            y_grid,
-            latest_disp,
-            title=f"Study Area Cumulative Displacement ({latest_date}) — SIMULATED DEMONSTRATION DATA",
+        fig_map = build_geospatial_prediction_map(
+            disp_df=disp_df,
+            values=latest_disp,
             colorbar_title="Disp (cm)",
+            title=f"Study Area Map ({latest_date}) — 23.751556° N, 86.420333° E",
+            basemap="Satellite Imagery",
             height=420,
         )
         st.plotly_chart(fig_map, use_container_width=True)

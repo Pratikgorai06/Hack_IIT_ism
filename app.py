@@ -5,20 +5,21 @@ from __future__ import annotations
 import streamlit as st
 
 from app_pages import (
-    about,
     alerts,
     cross_section,
     displacement,
     forecast,
     gallery,
+    geomap_page,
     hotspots,
     overview,
+    rain_temp_sim,
     scenarios,
     sensor_forecast,
     terrain,
 )
 from config.settings import PAGES
-from src.ui.components import inject_global_css, render_provenance_banner
+from src.ui.components import inject_global_css
 
 
 st.set_page_config(
@@ -66,27 +67,11 @@ def main() -> None:
         )
         st.session_state.active_page = page_names[page_labels.index(selected_label)]
 
-        st.markdown(
-            """
-            <div style="margin-top: 24px; padding: 12px; background: rgba(23, 36, 56, 0.7);
-                        border: 1px solid rgba(214, 168, 79, 0.35); border-radius: 10px;">
-                <div style="font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: #D6A84F; font-weight: 600;">
-                    DATA STATUS
-                </div>
-                <div style="font-size: 12px; color: #CBD5E1; margin-top: 4px; line-height: 1.4;">
-                    SIMULATED DEMONSTRATION DATA<br>
-                    60×60 Grid · 10 Dates · 3 ML Models
-                </div>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
-
-    render_provenance_banner()
-
     active = st.session_state.active_page
     if active == "Overview":
         overview.render(navigate_to)
+    elif active == "Geospatial Map":
+        geomap_page.render()
     elif active == "3D Terrain & Movement":
         terrain.render()
     elif active == "Displacement Analysis":
@@ -99,14 +84,14 @@ def main() -> None:
         forecast.render()
     elif active == "Real Sensor Forecast":
         sensor_forecast.render()
+    elif active == "Rain & Temp Prediction Lab":
+        rain_temp_sim.render()
     elif active == "What-If Scenarios":
         scenarios.render()
     elif active == "Prediction & Alerts":
         alerts.render()
     elif active == "Visualization Gallery":
         gallery.render()
-    elif active == "About the Data":
-        about.render()
 
 
 if __name__ == "__main__":

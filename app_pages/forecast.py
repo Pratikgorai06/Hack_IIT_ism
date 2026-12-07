@@ -28,7 +28,7 @@ from src.visualization.charts import (
     make_residual_histogram,
 )
 from src.visualization.heatmaps import make_heatmap
-from src.visualization.surfaces import make_displacement_3d_surface
+from src.visualization.surfaces import make_3d_bar_chart, make_3d_point_cloud
 
 
 def render() -> None:
@@ -80,19 +80,30 @@ def render() -> None:
 
     col1, col2 = st.columns([1.15, 1.0])
     with col1:
-        st.plotly_chart(
-            make_displacement_3d_surface(
+        view_3d = st.radio(
+            "3D Forecast View",
+            ["3D Predicted Increment Pillars", "3D Terrain Point Cloud (Colored by Pred Δ)"],
+            horizontal=True,
+        )
+        if view_3d == "3D Predicted Increment Pillars":
+            fig_fc = make_3d_bar_chart(
                 x_grid,
                 y_grid,
-                pred_cum_grid,
-                color_grid=pred_inc_grid,
-                title=f"3D Projected Cumulative Surface ({forecast_date}) Colored by Predicted Increment",
-                z_label="Projected Cumulative Disp (cm)",
-                colorbar_title="Pred Δ (cm)",
-                height=500,
-            ),
-            use_container_width=True,
-        )
+                pred_inc_grid,
+                step=4,
+                title=f"3D Predicted +12d Increment Pillars ({forecast_date})",
+                height=470,
+            )
+        else:
+            fig_fc = make_3d_point_cloud(
+                x_grid,
+                y_grid,
+                extract_grid_matrices(disp_df, latest_date)[2],
+                pred_inc_grid,
+                title=f"3D Elevation Point Cloud Colored by Predicted Δ ({forecast_date})",
+                height=470,
+            )
+        st.plotly_chart(fig_fc, use_container_width=True)
     with col2:
         st.plotly_chart(
             make_heatmap(

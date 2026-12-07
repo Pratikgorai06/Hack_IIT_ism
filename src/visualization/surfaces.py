@@ -276,3 +276,115 @@ def make_3d_bar_chart(
         )
     )
     return _apply_3d_layout(fig, title, "Displacement (cm)", vertical_exaggeration=1.0, height=height)
+
+
+def make_animated_interval_3d_surface(
+    x_grid: np.ndarray,
+    y_grid: np.ndarray,
+    sub_dates: list[str],
+    date_grids: list[np.ndarray],
+    title: str = "Animated 3D Displacement Growth Across Selected Date Range",
+    vertical_exaggeration: float = 1.2,
+    camera_preset: str = "Isometric",
+    height: int = 580,
+) -> go.Figure:
+    """Interactive animated 3D surface with Z-contour projection stepping from Date A to Date B."""
+    zmin = float(min(g.min() for g in date_grids))
+    zmax = float(max(g.max() for g in date_grids))
+    if zmax <= zmin:
+        zmax = zmin + 0.1
+
+    frames = []
+    for d, g in zip(sub_dates, date_grids):
+        frames.append(
+            go.Frame(
+                name=d,
+                data=[
+                    go.Surface(
+                        x=x_grid,
+                        y=y_grid,
+                        z=g,
+                        surfacecolor=g,
+                        colorscale=DISPLACEMENT_COLORSCALE,
+                        cmin=zmin,
+                        cmax=zmax,
+                    )
+                ],
+            )
+        )
+
+    final_grid = date_grids[-1]
+    fig = go.Figure(
+        data=[
+            go.Surface(
+                x=x_grid,
+                y=y_grid,
+                z=final_grid,
+                surfacecolor=final_grid,
+                colorscale=DISPLACEMENT_COLORSCALE,
+                cmin=zmin,
+                cmax=zmax,
+                contours=dict(
+                    z=dict(
+                        show=True,
+                        usecolormap=True,
+                        highlightcolor="#FFFFFF",
+                        project=dict(z=True),
+                    )
+                ),
+                lighting=dict(ambient=0.55, diffuse=0.8, specular=0.35, roughness=0.45),
+                colorbar=dict(
+                    title=dict(text="Disp (cm)", font=dict(color="#E2E8F0")),
+                    tickfont=dict(color="#E2E8F0"),
+                    thickness=16,
+                    len=0.75,
+                ),
+                hovertemplate="X: %{x:.0f} m<br>Y: %{y:.0f} m<br>Disp: %{z:.2f} cm<extra></extra>",
+            )
+        ],
+        frames=frames,
+    )
+
+    _apply_3d_layout(fig, title, "Displacement (cm)", vertical_exaggeration, camera_preset, height)
+    fig.update_layout(
+        updatemenus=[
+            dict(
+                type="buttons",
+                showactive=False,
+                x=0.01,
+                y=0.98,
+                bgcolor="rgba(17, 28, 46, 0.85)",
+                bordercolor="rgba(66, 198, 217, 0.45)",
+                font=dict(color="#FFFFFF", size=12),
+                buttons=[
+                    dict(
+                        label="▶ Play Simulation",
+                        method="animate",
+                        args=[None, {"frame": {"duration": 380, "redraw": True}, "fromcurrent": False}],
+                    ),
+                    dict(
+                        label="⏸ Pause",
+                        method="animate",
+                        args=[[None], {"frame": {"duration": 0, "redraw": False}, "mode": "immediate"}],
+                    ),
+                ],
+            )
+        ],
+        sliders=[
+            dict(
+                active=len(sub_dates) - 1,
+                currentvalue={"prefix": "Date: ", "font": {"color": "#42C6D9", "size": 12}},
+                pad={"t": 18, "b": 4},
+                font={"color": "#CBD5E1", "size": 10},
+                steps=[
+                    dict(
+                        method="animate",
+                        args=[[d], {"frame": {"duration": 250, "redraw": True}, "mode": "immediate"}],
+                        label=d[5:],
+                    )
+                    for d in sub_dates
+                ],
+            )
+        ],
+    )
+    return fig
