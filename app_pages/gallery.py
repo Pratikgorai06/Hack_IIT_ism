@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import streamlit as st
+import streamlit.components.v1 as components
 
 from src.analysis.cross_section import sample_transect
 from src.data.loader import (
@@ -24,6 +25,7 @@ from src.visualization.surfaces import (
     make_overlay_3d_surfaces,
     make_time_distance_3d_surface,
 )
+from src.visualization.threejs_dem import build_threejs_dem_html
 
 
 def render() -> None:
@@ -55,6 +57,7 @@ def render() -> None:
             "8. Filled Contour Map",
             "9. Predicted Future Surface (AI Forecast)",
             "10. What-If Scenario Comparison",
+            "11. WebGL 3D DEM & Failure Simulator (Three.js)",
         ],
     )
 
@@ -96,7 +99,7 @@ def render() -> None:
             make_displacement_3d_surface(x_grid, y_grid, latest_disp + pred_inc, color_grid=pred_inc, title="Predicted Future Surface (+12d)", z_label="Projected Disp (cm)", colorbar_title="Pred Δ (cm)", height=580),
             use_container_width=True,
         )
-    else:
+    elif gallery_choice.startswith("10."):
         feats_base = build_showcase_feature_matrix(disp_df, env_df, dates, target_idx=-1)
         feats_high = build_showcase_feature_matrix(disp_df, env_df, dates, target_idx=-1, rainfall_12d_override=160.0, soil_moisture_override=75.0)
         p_base, _ = predict_displacement_grid("Gradient Boosting Regressor", feats_base)
@@ -105,3 +108,6 @@ def render() -> None:
             make_heatmap(x_grid, y_grid, p_high - p_base, title="What-If Difference: High Rainfall (160 mm) vs Baseline", colorbar_title="Δ (cm)", colorscale="RdBu_r", height=540),
             use_container_width=True,
         )
+    else:
+        dem_html = build_threejs_dem_html(elev_grid=elev_grid, disp_grid=latest_disp, date_label=dates[-1], height_px=590)
+        components.html(dem_html, height=600, scrolling=False)

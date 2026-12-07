@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import streamlit as st
+import streamlit.components.v1 as components
 
 from src.data.loader import (
     extract_grid_matrices,
@@ -16,6 +17,7 @@ from src.visualization.surfaces import (
     make_displacement_3d_surface,
     make_overlay_3d_surfaces,
 )
+from src.visualization.threejs_dem import build_threejs_dem_html
 
 
 def render() -> None:
@@ -65,55 +67,65 @@ def render() -> None:
 
     st.markdown("<div style='height: 10px;'></div>", unsafe_allow_html=True)
 
-    if view_mode == "Date B Cumulative Displacement":
-        fig = make_displacement_3d_surface(
-            x_grid, y_grid, grid_b,
-            title=f"3D Cumulative Displacement Surface — {date_b} (SIMULATED)",
-            z_label="Cumulative Displacement (cm)",
-            vertical_exaggeration=vert_exag,
-            camera_preset=camera_preset,
-            height=610,
-        )
-    elif view_mode == "Date A Cumulative Displacement":
-        fig = make_displacement_3d_surface(
-            x_grid, y_grid, grid_a,
-            title=f"3D Cumulative Displacement Surface — {date_a} (SIMULATED)",
-            z_label="Cumulative Displacement (cm)",
-            vertical_exaggeration=vert_exag,
-            camera_preset=camera_preset,
-            height=610,
-        )
-    elif view_mode == "Overlay Comparison (Date A vs Date B)":
-        fig = make_overlay_3d_surfaces(
-            x_grid, y_grid, grid_a, grid_b,
-            label_a=date_a,
-            label_b=date_b,
-            vertical_exaggeration=vert_exag,
-            camera_preset=camera_preset,
-            height=610,
-        )
-    elif view_mode == "Interval Displacement (Date B - Date A)":
-        fig = make_displacement_3d_surface(
-            x_grid, y_grid, interval_grid,
-            title=f"3D Interval Displacement ({date_a} → {date_b}) (SIMULATED)",
-            z_label="Interval Displacement (cm)",
-            colorbar_title="Interval Δ (cm)",
-            vertical_exaggeration=vert_exag,
-            camera_preset=camera_preset,
-            height=610,
-        )
-    else:
-        fig = make_displacement_3d_surface(
-            x_grid, y_grid, elev_grid, color_grid=grid_b,
-            title=f"3D Terrain Elevation (m) Colored by {date_b} Displacement (cm) (SIMULATED)",
-            z_label="Elevation (m)",
-            colorbar_title="Disp (cm)",
-            vertical_exaggeration=vert_exag,
-            camera_preset=camera_preset,
-            height=610,
+    tab_plotly, tab_webgl = st.tabs(["📊 Plotly 3D Numerical Surfaces", "🎮 WebGL 3D DEM & Failure Simulator (Three.js)"])
+
+    with tab_plotly:
+        if view_mode == "Date B Cumulative Displacement":
+            fig = make_displacement_3d_surface(
+                x_grid, y_grid, grid_b,
+                title=f"3D Cumulative Displacement Surface — {date_b} (SIMULATED)",
+                z_label="Cumulative Displacement (cm)",
+                vertical_exaggeration=vert_exag,
+                camera_preset=camera_preset,
+                height=610,
+            )
+        elif view_mode == "Date A Cumulative Displacement":
+            fig = make_displacement_3d_surface(
+                x_grid, y_grid, grid_a,
+                title=f"3D Cumulative Displacement Surface — {date_a} (SIMULATED)",
+                z_label="Cumulative Displacement (cm)",
+                vertical_exaggeration=vert_exag,
+                camera_preset=camera_preset,
+                height=610,
+            )
+        elif view_mode == "Overlay Comparison (Date A vs Date B)":
+            fig = make_overlay_3d_surfaces(
+                x_grid, y_grid, grid_a, grid_b,
+                label_a=date_a,
+                label_b=date_b,
+                vertical_exaggeration=vert_exag,
+                camera_preset=camera_preset,
+                height=610,
+            )
+        elif view_mode == "Interval Displacement (Date B - Date A)":
+            fig = make_displacement_3d_surface(
+                x_grid, y_grid, interval_grid,
+                title=f"3D Interval Displacement ({date_a} → {date_b}) (SIMULATED)",
+                z_label="Interval Displacement (cm)",
+                colorbar_title="Interval Δ (cm)",
+                vertical_exaggeration=vert_exag,
+                camera_preset=camera_preset,
+                height=610,
+            )
+        else:
+            fig = make_displacement_3d_surface(
+                x_grid, y_grid, elev_grid, color_grid=grid_b,
+                title=f"3D Terrain Elevation (m) Colored by {date_b} Displacement (cm) (SIMULATED)",
+                z_label="Elevation (m)",
+                colorbar_title="Disp (cm)",
+                vertical_exaggeration=vert_exag,
+                camera_preset=camera_preset,
+                height=610,
+            )
+
+        st.plotly_chart(fig, use_container_width=True)
+        st.caption(
+            "Vertical exaggeration is a visual aspect-ratio control only and does not alter underlying numerical measurements (cm / m)."
         )
 
-    st.plotly_chart(fig, use_container_width=True)
-    st.caption(
-        "Vertical exaggeration is a visual aspect-ratio control only and does not alter underlying numerical measurements (cm / m)."
-    )
+    with tab_webgl:
+        dem_html = build_threejs_dem_html(elev_grid=elev_grid, disp_grid=grid_b, date_label=date_b, height_px=590)
+        components.html(dem_html, height=600, scrolling=False)
+        st.caption(
+            "Interactive Three.js WebGL DEM: Switch between the Stepped Opencast Bench Failure & Runout simulator and the Sindri 60×60 elevation/displacement mesh. All animations are illustrative simulations."
+        )
