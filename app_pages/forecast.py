@@ -14,7 +14,7 @@ from src.data.loader import (
     load_environment_data,
 )
 from src.data.preprocessing import build_showcase_feature_matrix
-from src.models.evaluation import format_metrics_table, get_feature_importance_df
+from src.models.evaluation import format_metrics_table, format_tuned_params_table, get_feature_importance_df
 from src.models.prediction import (
     MODEL_FILES,
     load_evaluation_summary,
@@ -121,6 +121,17 @@ def render() -> None:
 
     st.markdown("### Model Comparison & Validation Diagnostics (Held-Out Synthetic Scenarios)")
     st.dataframe(format_metrics_table(summary), use_container_width=True, hide_index=True)
+
+    tuned_df = format_tuned_params_table(summary)
+    if not tuned_df.empty:
+        with st.expander("Optuna Hyperparameter Tuning & Regularization Details", expanded=False):
+            optuna_meta = summary.get("optuna_tuning", {})
+            if optuna_meta:
+                st.caption(
+                    f"Sampler: `{optuna_meta.get('sampler', 'TPESampler')}` · "
+                    f"Objective: `{optuna_meta.get('objective', 'val_rmse')}`"
+                )
+            st.dataframe(tuned_df, use_container_width=True, hide_index=True)
 
     samples_df = load_test_eval_samples()
     y_true = samples_df["y_test"].to_numpy()
