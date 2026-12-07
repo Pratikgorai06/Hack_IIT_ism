@@ -46,6 +46,8 @@ def build_geospatial_prediction_map(
     zoom: float = 13.8,
     pitch: float = 55.0,
     bearing: float = -35.0,
+    cmin: Optional[float] = None,
+    cmax: Optional[float] = None,
     enable_360_orbit: bool = True,
     height: int = 760,
 ) -> go.Figure:
@@ -53,11 +55,12 @@ def build_geospatial_prediction_map(
     lats, lons = grid_to_target_latlon(disp_df["x_m"].to_numpy(), disp_df["y_m"].to_numpy())
     vals = values.ravel()
 
-    # Dynamically scale marker size by predicted/measured magnitude so high-movement zones pop
-    v_min = float(np.min(vals))
-    v_span = max(float(np.max(vals)) - v_min, 1e-4)
+    # Use fixed physical scale when cmin/cmax are supplied so slider changes visibly alter color & size
+    v_min = float(cmin) if cmin is not None else float(np.min(vals))
+    v_max = float(cmax) if cmax is not None else float(np.max(vals))
+    v_span = max(v_max - v_min, 1e-4)
     norm_vals = np.clip((vals - v_min) / v_span, 0.0, 1.0)
-    dyn_sizes = 5.0 + norm_vals * 10.0
+    dyn_sizes = 4.5 + norm_vals * 13.5
 
     fig = go.Figure()
 
@@ -72,7 +75,9 @@ def build_geospatial_prediction_map(
                 size=dyn_sizes,
                 color=vals,
                 colorscale=DISPLACEMENT_COLORSCALE,
-                opacity=0.78,
+                cmin=v_min,
+                cmax=v_max,
+                opacity=0.80,
                 colorbar=dict(
                     title=dict(text=colorbar_title, font=dict(color="#E2E8F0")),
                     tickfont=dict(color="#E2E8F0"),
@@ -81,8 +86,16 @@ def build_geospatial_prediction_map(
                 ),
             ),
             text=[
-                f"Lat: {la:.5f}° N<br>Lon: {lo:.5f}° E<br>Predicted/Value: {v:.3f}"
-                for la, lo, v in zip(lats, lons, vals)
+                f"Lat: {la:.5f}° N<br>Lon: {lo:.5f}° E<br>Value: {v:.3f}<br>Zone: "
+                + (
+                    "Critical Peak" if nv >= 0.88
+                    else "High Movement" if nv >= 0.72
+                    else "Elevated Watch" if nv >= 0.56
+                    else "Moderate" if nv >= 0.38
+                    else "Low" if nv >= 0.18
+                    else "Stable / Negligible"
+                )
+                for la, lo, v, nv in zip(lats, lons, vals, norm_vals)
             ],
             hoverinfo="text",
         )

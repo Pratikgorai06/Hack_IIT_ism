@@ -91,10 +91,13 @@ def render() -> None:
 
     if layer_mode == "ML Predicted +12d Displacement (cm)":
         values, cb_title = pred_grid, "Pred Δ (cm)"
+        cmin_val, cmax_val = 0.0, 2.3
     elif layer_mode == "Latest Cumulative Displacement (cm)":
         values, cb_title = latest_disp, "Disp (cm)"
+        cmin_val, cmax_val = 0.0, float(latest_disp.max())
     else:
         values, cb_title = elev_grid, "Elev (m)"
+        cmin_val, cmax_val = float(elev_grid.min()), float(elev_grid.max())
 
     lats, lons = grid_to_target_latlon(disp_df["x_m"].to_numpy(), disp_df["y_m"].to_numpy())
     center_idx = int(np.argmin((lats - TARGET_LAT) ** 2 + (lons - TARGET_LON) ** 2))
@@ -144,21 +147,67 @@ def render() -> None:
 
     st.markdown("<div style='height: 10px;'></div>", unsafe_allow_html=True)
 
-    # Large 760px Full-Width 360° Map
+    # Large 760px Full-Width 360° Map (without Sensor Stations ring)
     fig_map = build_geospatial_prediction_map(
         disp_df=disp_df,
         values=values,
         colorbar_title=cb_title,
         title=f"{layer_mode} — Click '🔄 360° Orbit' or Right-Drag to Rotate",
         basemap=basemap,
-        station_df=station_df,
+        station_df=None,
         zoom=float(preset_vals["zoom"]),
         pitch=float(pitch_val),
         bearing=float(bearing_val),
+        cmin=cmin_val,
+        cmax=cmax_val,
         enable_360_orbit=True,
         height=760,
     )
     st.plotly_chart(fig_map, use_container_width=True)
+
+    # Clear Color-Point Legend explaining Blue -> Cyan -> Green -> Yellow -> Orange -> Red
+    if layer_mode == "ML Predicted +12d Displacement (cm)":
+        legend_items = [
+            ("#0A2463", "Dark Blue", "< 0.40 cm", "Stable / Negligible"),
+            ("#42C6D9", "Cyan", "0.40 – 0.90 cm", "Low Movement"),
+            ("#28A66A", "Green", "0.90 – 1.40 cm", "Moderate Movement"),
+            ("#E9BB43", "Yellow", "1.40 – 1.80 cm", "Elevated Watch"),
+            ("#ED8735", "Orange", "1.80 – 2.10 cm", "High Movement"),
+            ("#D74747", "Red", "≥ 2.10 cm", "Critical Peak"),
+        ]
+    elif layer_mode == "Latest Cumulative Displacement (cm)":
+        legend_items = [
+            ("#0A2463", "Dark Blue", "< 3.0 cm", "Stable / Minimal"),
+            ("#42C6D9", "Cyan", "3.0 – 6.5 cm", "Low Cumulative"),
+            ("#28A66A", "Green", "6.5 – 10.0 cm", "Moderate Cumulative"),
+            ("#E9BB43", "Yellow", "10.0 – 13.5 cm", "Elevated Cumulative"),
+            ("#ED8735", "Orange", "13.5 – 15.5 cm", "High Cumulative"),
+            ("#D74747", "Red", "≥ 15.5 cm", "Critical Peak"),
+        ]
+    else:
+        legend_items = [
+            ("#0A2463", "Dark Blue", "< 220 m", "Pit Floor / Low"),
+            ("#42C6D9", "Cyan", "220 – 245 m", "Lower Bench"),
+            ("#28A66A", "Green", "245 – 270 m", "Mid Slope"),
+            ("#E9BB43", "Yellow", "270 – 290 m", "Upper Bench"),
+            ("#ED8735", "Orange", "290 – 305 m", "Highwall Crest"),
+            ("#D74747", "Red", "≥ 305 m", "Peak Ridge"),
+        ]
+
+    cols_leg = st.columns(len(legend_items))
+    for col, (hex_c, cname, rng, desc) in zip(cols_leg, legend_items):
+        with col:
+            st.markdown(
+                f"""
+                <div style="background:#172438;border:1px solid rgba(255,255,255,0.08);border-top:4px solid {hex_c};
+                            border-radius:8px;padding:8px 10px;text-align:center;">
+                    <div style="font-size:12px;font-weight:700;color:#FFFFFF;">{cname}</div>
+                    <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#42C6D9;margin-top:2px;">{rng}</div>
+                    <div style="font-size:11px;color:#94A3B8;margin-top:2px;">{desc}</div>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
 
     # Synchronized Live Analytics Below Map
     st.markdown("### Synchronized Live Prediction Analytics")
