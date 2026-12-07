@@ -40,21 +40,28 @@ def build_geospatial_prediction_map(
     disp_df: pd.DataFrame,
     values: np.ndarray,
     colorbar_title: str = "Pred Δ (cm)",
-    title: str = "Geospatial Map & ML Prediction — 23.751556° N, 86.420333° E",
+    title: str = "360° Geospatial Prediction Map — 23.751556° N, 86.420333° E",
     basemap: str = "Satellite Imagery",
     station_df: Optional[pd.DataFrame] = None,
-    zoom: float = 13.7,
+    zoom: float = 13.8,
     pitch: float = 55.0,
     bearing: float = -35.0,
-    height: int = 580,
+    enable_360_orbit: bool = True,
+    height: int = 760,
 ) -> go.Figure:
-    """Create an interactive Plotly Mapbox figure centered at 23.751556° N, 86.420333° E."""
+    """Create a large, 360°-orbitable Plotly Mapbox/MapLibre figure centered at 23.751556° N, 86.420333° E."""
     lats, lons = grid_to_target_latlon(disp_df["x_m"].to_numpy(), disp_df["y_m"].to_numpy())
     vals = values.ravel()
 
+    # Dynamically scale marker size by predicted/measured magnitude so high-movement zones pop
+    v_min = float(np.min(vals))
+    v_span = max(float(np.max(vals)) - v_min, 1e-4)
+    norm_vals = np.clip((vals - v_min) / v_span, 0.0, 1.0)
+    dyn_sizes = 5.0 + norm_vals * 10.0
+
     fig = go.Figure()
 
-    # Grid points colored by displacement / ML prediction
+    # Grid points dynamically scaled and colored by ML prediction / displacement
     fig.add_trace(
         go.Scattermap(
             lat=lats,
@@ -62,19 +69,19 @@ def build_geospatial_prediction_map(
             mode="markers",
             name="Study Grid (60×60)",
             marker=dict(
-                size=7.5,
+                size=dyn_sizes,
                 color=vals,
                 colorscale=DISPLACEMENT_COLORSCALE,
-                opacity=0.72,
+                opacity=0.78,
                 colorbar=dict(
                     title=dict(text=colorbar_title, font=dict(color="#E2E8F0")),
                     tickfont=dict(color="#E2E8F0"),
-                    thickness=14,
-                    len=0.75,
+                    thickness=16,
+                    len=0.78,
                 ),
             ),
             text=[
-                f"Lat: {la:.5f}° N<br>Lon: {lo:.5f}° E<br>Value: {v:.3f}"
+                f"Lat: {la:.5f}° N<br>Lon: {lo:.5f}° E<br>Predicted/Value: {v:.3f}"
                 for la, lo, v in zip(lats, lons, vals)
             ],
             hoverinfo="text",
@@ -88,7 +95,7 @@ def build_geospatial_prediction_map(
             lon=[TARGET_LON],
             mode="markers+text",
             name="Target Anchor (23.751556° N, 86.420333° E)",
-            marker=dict(size=15, color=COLORS["gold"]),
+            marker=dict(size=16, color=COLORS["gold"]),
             text=["★ 23.7516°N, 86.4203°E"],
             textposition="top right",
             textfont=dict(color="#FFFFFF", size=12),
@@ -96,23 +103,32 @@ def build_geospatial_prediction_map(
         )
     )
 
-    # Optional real sensor stations ring around the target site
+    # Optional real sensor stations ring around the target site (sized & colored by 5-day prediction)
     if station_df is not None and not station_df.empty:
         n_st = len(station_df)
         angles = np.linspace(0, 2 * np.pi, n_st, endpoint=False)
-        r_deg = 0.0055
+        r_deg = 0.0058
         st_lats = TARGET_LAT + r_deg * np.sin(angles)
         st_lons = TARGET_LON + (r_deg / np.cos(np.radians(TARGET_LAT))) * np.cos(angles)
+
+        st_preds = station_df["5-Day Pred disp_mag"].to_numpy()
+        st_sizes = 11.0 + np.clip(st_preds / max(float(st_preds.max()), 1.0), 0.0, 1.0) * 12.0
+        st_colors = [
+            COLORS["risk_critical"] if s == "CRITICAL SURGE"
+            else (COLORS["risk_watch"] if s == "WATCH" else COLORS["electric_cyan"])
+            for s in station_df["Detector Status"]
+        ]
+
         fig.add_trace(
             go.Scattermap(
                 lat=st_lats,
                 lon=st_lons,
                 mode="markers+text",
                 name="Sensor Stations (t6–t15)",
-                marker=dict(size=11, color=COLORS["electric_cyan"]),
+                marker=dict(size=st_sizes, color=st_colors),
                 text=station_df["Station"].tolist(),
                 textposition="bottom center",
-                textfont=dict(color="#42C6D9", size=11),
+                textfont=dict(color="#FFFFFF", size=11),
                 customdata=station_df[["Current disp_mag", "5-Day Pred disp_mag", "Detector Status"]].to_numpy(),
                 hovertemplate=(
                     "Station: %{text}<br>"
@@ -142,18 +158,55 @@ def build_geospatial_prediction_map(
         mb_style = "open-street-map"
         mb_layers = []
 
+    updatemenus = []
+    if enable_360_orbit:
+        bearings = np.linspace(bearing, bearing + 360, 25)[:-1]
+        fig.frames = [
+            go.Frame(
+                name=f"deg_{i}",
+                layout=dict(map=dict(bearing=float(((b + 180) % 360) - 180), pitch=pitch, zoom=zoom)),
+            )
+            for i, b in enumerate(bearings)
+        ]
+        updatemenus = [
+            dict(
+                type="buttons",
+                showactive=False,
+                x=0.01,
+                y=0.02,
+                xanchor="left",
+                yanchor="bottom",
+                bgcolor="rgba(11, 18, 32, 0.88)",
+                bordercolor="rgba(66, 198, 217, 0.5)",
+                font=dict(color="#FFFFFF", size=12),
+                buttons=[
+                    dict(
+                        label="🔄 360° Orbit",
+                        method="animate",
+                        args=[None, {"frame": {"duration": 180, "redraw": False}, "fromcurrent": True, "transition": {"duration": 160}}],
+                    ),
+                    dict(
+                        label="⏸ Stop",
+                        method="animate",
+                        args=[[None], {"frame": {"duration": 0, "redraw": False}, "mode": "immediate"}],
+                    ),
+                ],
+            )
+        ]
+
     fig.update_layout(
-        title=dict(text=title, font=dict(size=15, color="#FFFFFF"), x=0.01),
+        title=dict(text=title, font=dict(size=16, color="#FFFFFF"), x=0.01),
         paper_bgcolor=COLORS["panel_navy"],
         font=dict(family="Inter, sans-serif", color="#E2E8F0"),
         height=height,
-        margin=dict(l=0, r=0, t=44, b=0),
+        margin=dict(l=0, r=0, t=46, b=0),
         legend=dict(
-            bgcolor="rgba(11, 18, 32, 0.82)",
+            bgcolor="rgba(11, 18, 32, 0.84)",
             bordercolor="rgba(66, 198, 217, 0.3)",
             x=0.01,
-            y=0.99,
+            y=0.98,
         ),
+        updatemenus=updatemenus,
         map=dict(
             style=mb_style,
             layers=mb_layers,
