@@ -1,0 +1,114 @@
+{
+  "best_model": "Gradient Boosting Regressor",
+  "feature_columns": [
+    "disp_lag1_cm",
+    "disp_lag2_cm",
+    "disp_lag3_cm",
+    "velocity_lag1_cm_12d",
+    "velocity_lag2_cm_12d",
+    "acceleration_cm_12d2",
+    "rainfall_12d_mm",
+    "rainfall_30d_mm",
+    "temperature_c",
+    "soil_moisture_pct",
+    "elevation_m",
+    "slope_deg",
+    "aspect_deg",
+    "coherence"
+  ],
+  "target_column": "target_next_interval_cm",
+  "split_counts": {
+    "train": 151200,
+    "validation": 32400,
+    "test": 32400
+  },
+  "metrics": {
+    "Linear Baseline (Ridge)": {
+      "validation": {
+        "mae_cm": 0.07960043064551182,
+        "rmse_cm": 0.1458632516042781,
+        "r2": 0.5971374243725304
+      },
+      "test": {
+        "mae_cm": 0.06491869145736948,
+        "rmse_cm": 0.110567502131017,
+        "r2": 0.593743620851667
+      }
+    },
+    "Gradient Boosting Regressor": {
+      "validation": {
+        "mae_cm": 0.05864029652051707,
+        "rmse_cm": 0.09765220826193728,
+        "r2": 0.8194367841585419
+      },
+      "test": {
+        "mae_cm": 0.048452700856967464,
+        "rmse_cm": 0.06713973817619122,
+        "r2": 0.8502025283353715
+      }
+    },
+    "Random Forest Regressor": {
+      "validation": {
+        "mae_cm": 0.06250574366907033,
+        "rmse_cm": 0.11170437485806982,
+        "r2": 0.7637316717180845
+      },
+      "test": {
+        "mae_cm": 0.049149224433996115,
+        "rmse_cm": 0.07050643758590008,
+        "r2": 0.8348027776692475
+      }
+    }
+  },
+  "feature_importances": {
+    "Gradient Boosting Regressor": {
+      "disp_lag1_cm": 0.13565416493783494,
+      "disp_lag2_cm": 0.009499000967721858,
+      "disp_lag3_cm": 0.012186298992321652,
+      "velocity_lag1_cm_12d": 0.2705135390162867,
+      "velocity_lag2_cm_12d": 0.28725728179905435,
+      "acceleration_cm_12d2": 0.0027596578038640977,
+      "rainfall_12d_mm": 0.23791502266748504,
+      "rainfall_30d_mm": 0.004383113798157292,
+      "temperature_c": 0.0021015214320310163,
+      "soil_moisture_pct": 0.001308727898890676,
+      "elevation_m": 0.0006511380668337522,
+      "slope_deg": 0.0021837651288677267,
+      "aspect_deg": 0.0007001243723478003,
+      "coherence": 0.032886643118303326
+    },
+    "Random Forest Regressor": {
+      "disp_lag1_cm": 0.15980566673053134,
+      "disp_lag2_cm": 0.006014824386435125,
+      "disp_lag3_cm": 0.0170260353333844,
+      "velocity_lag1_cm_12d": 0.08615849968092622,
+      "velocity_lag2_cm_12d": 0.4540120697816716,
+      "acceleration_cm_12d2": 0.003947727630126643,
+      "rainfall_12d_mm": 0.21074364371720766,
+      "rainfall_30d_mm": 0.008050788029119921,
+      "temperature_c": 0.004709234628043665,
+      "soil_moisture_pct": 0.004002954511322914,
+      "elevation_m": 0.005019717920518497,
+      "slope_deg": 0.006199054497970154,
+      "aspect_deg": 0.005002193568038465,
+      "coherence": 0.029307589584703468
+    },
+    "Permutation (Validation)": {
+      "disp_lag1_cm": 0.15326881123081856,
+      "disp_lag2_cm": 0.010511707545942906,
+      "disp_lag3_cm": 0.012619479330939432,
+      "velocity_lag1_cm_12d": 0.14583840025277922,
+      "velocity_lag2_cm_12d": 0.17563421713709562,
+      "acceleration_cm_12d2": 0.0037984337049285386,
+      "rainfall_12d_mm": 0.7629670392341131,
+      "rainfall_30d_mm": 0.022120656497217728,
+      "temperature_c": 0.001170110634591004,
+      "soil_moisture_pct": 0.007609151992226582,
+      "elevation_m": -0.0007559218681207236,
+      "slope_deg": 0.0006557602351964454,
+      "aspect_deg": -0.0004392008724036778,
+      "coherence": 0.017235880588123663
+    }
+  },
+  "note": "Evaluated on complete held-out synthetic scenarios (SCENARIO_15-17 val, SCENARIO_18-20 test)."
+}

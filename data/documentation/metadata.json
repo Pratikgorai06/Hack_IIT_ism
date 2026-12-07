@@ -1,0 +1,52 @@
+{
+  "project": "SlopeSense",
+  "data_status": "SIMULATED DEMONSTRATION DATA",
+  "warning": "Generated for demonstration and ML experimentation only. Not Sentinel-1 measurements, real Sindri environmental observations, or validated landslide predictions.",
+  "showcase": {
+    "grid": "60 x 60",
+    "spacing_m": 50,
+    "dates": [
+      "2026-08-11",
+      "2026-08-23",
+      "2026-09-04",
+      "2026-09-16",
+      "2026-09-28",
+      "2026-10-10",
+      "2026-10-22",
+      "2026-11-03",
+      "2026-11-15",
+      "2026-11-27"
+    ],
+    "rainfall_previous_12d_mm": [
+      62.0,
+      118.0,
+      176.0,
+      142.0,
+      74.0,
+      41.0,
+      22.0,
+      9.0,
+      4.0,
+      2.0
+    ],
+    "displacement_unit": "cm"
+  },
+  "ml_training": {
+    "scenario_count": 20,
+    "grid_per_scenario": "30 x 30",
+    "dates_per_scenario": 15,
+    "record_count": 216000,
+    "split": {
+      "train": "SCENARIO_01\u201314",
+      "validation": "SCENARIO_15\u201317",
+      "test": "SCENARIO_18\u201320"
+    },
+    "target": "Next 12-day displacement increment (cm)",
+    "note": "Split by complete scenario; pixels within scenarios are spatially and temporally correlated."
+  },
+  "images": {
+    "cumulative_maps": 10,
+    "interval_maps": 9,
+    "3d_surface": 1
+  }
+}

@@ -1,0 +1,187 @@
+/* SlopeSense Global Design System (THEME.md) */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+:root {
+    --midnight-navy: #0B1220;
+    --deep-navy: #111C2E;
+    --panel-navy: #172438;
+    --scientific-blue: #2589D8;
+    --electric-cyan: #42C6D9;
+    --white: #FFFFFF;
+    --off-white: #F4F7FA;
+    --slate: #64748B;
+    --border-dark: rgba(66, 198, 217, 0.16);
+    --gold: #D6A84F;
+    --risk-stable: #28A66A;
+    --risk-watch: #E9BB43;
+    --risk-elevated: #ED8735;
+    --risk-critical: #D74747;
+}
+
+html, body, [class*="css"] {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.stApp {
+    background-color: var(--midnight-navy);
+    color: #E2E8F0;
+}
+
+/* Sidebar */
+section[data-testid="stSidebar"] {
+    background-color: var(--deep-navy);
+    border-right: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+section[data-testid="stSidebar"] .stRadio > label {
+    display: none;
+}
+
+/* Provenance Banner */
+.provenance-banner {
+    background: linear-gradient(90deg, rgba(214, 168, 79, 0.14) 0%, rgba(23, 36, 56, 0.9) 100%);
+    border: 1px solid rgba(214, 168, 79, 0.45);
+    border-left: 4px solid #D6A84F;
+    border-radius: 10px;
+    padding: 10px 16px;
+    margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.provenance-badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: #0B1220;
+    background-color: #D6A84F;
+    padding: 3px 9px;
+    border-radius: 6px;
+    white-space: nowrap;
+}
+
+.provenance-text {
+    font-size: 12.5px;
+    color: #E2E8F0;
+    line-height: 1.4;
+}
+
+/* Page Header */
+.page-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    padding-bottom: 14px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.page-title {
+    font-size: 30px;
+    font-weight: 700;
+    color: #FFFFFF;
+    margin: 0;
+    letter-spacing: -0.02em;
+}
+
+.page-subtitle {
+    font-size: 14px;
+    color: #94A3B8;
+    margin-top: 4px;
+}
+
+.date-pill {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: #42C6D9;
+    background-color: #172438;
+    border: 1px solid rgba(66, 198, 217, 0.3);
+    padding: 6px 12px;
+    border-radius: 8px;
+}
+
+/* KPI Cards */
+.kpi-card {
+    background-color: var(--panel-navy);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    padding: 16px 18px;
+    transition: border-color 0.2s ease, transform 0.2s ease;
+    height: 100%;
+}
+
+.kpi-card:hover {
+    border-color: rgba(66, 198, 217, 0.4);
+}
+
+.kpi-label {
+    font-size: 12px;
+    font-weight: 500;
+    color: #94A3B8;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 6px;
+}
+
+.kpi-value {
+    font-size: 26px;
+    font-weight: 600;
+    color: #FFFFFF;
+    line-height: 1.15;
+}
+
+.kpi-delta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    margin-top: 6px;
+    color: #42C6D9;
+}
+
+/* Section Card */
+.section-card {
+    background-color: var(--panel-navy);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    padding: 18px 20px;
+    margin-bottom: 16px;
+}
+
+.section-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: #FFFFFF;
+    margin-bottom: 8px;
+}
+
+.mono-meta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px;
+    color: #94A3B8;
+}
+
+/* Risk badges */
+.risk-badge {
+    display: inline-block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 6px;
+    color: #FFFFFF;
+}
+.risk-stable { background-color: #28A66A; }
+.risk-watch { background-color: #E9BB43; color: #0B1220; }
+.risk-elevated { background-color: #ED8735; color: #0B1220; }
+.risk-critical { background-color: #D74747; }
+
+/* Subtle button polish */
+.stButton > button {
+    border-radius: 8px;
+    font-weight: 500;
+    transition: all 0.2s ease;
+}
