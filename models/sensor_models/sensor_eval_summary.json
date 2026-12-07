@@ -1,0 +1,115 @@
+{
+  "data_quality": {
+    "raw_rows": 965,
+    "dropped_blank_rows": 20,
+    "valid_rows": 945,
+    "stations": [
+      "t10",
+      "t11",
+      "t12",
+      "t13",
+      "t14",
+      "t15",
+      "t6",
+      "t7",
+      "t8",
+      "t9"
+    ],
+    "date_min": "2018-06-21",
+    "date_max": "2018-11-25",
+    "remaining_nulls": 0
+  },
+  "split_counts": {
+    "train": 637,
+    "validation": 141,
+    "test": 147
+  },
+  "best_model": "HistGradientBoosting",
+  "forecast_method": "Recursive multi-step forecasting (predicted disp_mag and X/Y/Z feed next-step lag features)",
+  "metrics": {
+    "XGBoost": {
+      "validation": {
+        "mae": 0.33230784613161823,
+        "rmse": 0.6350446179624872,
+        "r2": 0.9554057893418209
+      },
+      "test": {
+        "mae": 0.6028157708735725,
+        "rmse": 1.046138544297859,
+        "r2": 0.8812640443808901
+      }
+    },
+    "Random Forest": {
+      "validation": {
+        "mae": 0.20995973826267805,
+        "rmse": 0.3290680086500918,
+        "r2": 0.9880259428166698
+      },
+      "test": {
+        "mae": 0.2201866190738299,
+        "rmse": 0.3482380001946829,
+        "r2": 0.9868430215045068
+      }
+    },
+    "HistGradientBoosting": {
+      "validation": {
+        "mae": 0.1697506312824186,
+        "rmse": 0.2547343943814849,
+        "r2": 0.9928246155205507
+      },
+      "test": {
+        "mae": 0.2627767832936383,
+        "rmse": 0.3242336569682338,
+        "r2": 0.9885943501739418
+      }
+    },
+    "HistGradientBoosting (dispx)": {
+      "validation": {
+        "mae": 0.2138859460500437,
+        "rmse": 0.32963214561851406,
+        "r2": 0.9856559162929084
+      },
+      "test": {
+        "mae": 0.30735733359765893,
+        "rmse": 0.41966805918695804,
+        "r2": 0.9774735408669339
+      }
+    },
+    "HistGradientBoosting (dispy)": {
+      "validation": {
+        "mae": 0.11290978109183035,
+        "rmse": 0.21951086419207205,
+        "r2": 0.9931020596047208
+      },
+      "test": {
+        "mae": 0.14832178036902044,
+        "rmse": 0.2465184766023842,
+        "r2": 0.9913033149768672
+      }
+    },
+    "HistGradientBoosting (dispz)": {
+      "validation": {
+        "mae": 0.1422314677842123,
+        "rmse": 0.379599602391005,
+        "r2": 0.9798813215092247
+      },
+      "test": {
+        "mae": 0.19816208795843818,
+        "rmse": 0.40966590605665537,
+        "r2": 0.9770468975447587
+      }
+    }
+  },
+  "reference_predictions_test_metrics": {
+    "Existing RF (ref)": {
+      "mae": 0.4784642739711418,
+      "rmse": 1.0291746884055022,
+      "r2": 0.8855764156750817
+    },
+    "Existing HGB (ref)": {
+      "mae": 0.19254223478314572,
+      "rmse": 0.2671563640059009,
+      "r2": 0.992289751013404
+    }
+  }
+}

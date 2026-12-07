@@ -14,6 +14,7 @@ from app_pages import (
     hotspots,
     overview,
     scenarios,
+    sensor_forecast,
     terrain,
 )
 from config.settings import PAGES
@@ -96,6 +97,8 @@ def main() -> None:
         hotspots.render()
     elif active == "AI Forecast":
         forecast.render()
+    elif active == "Real Sensor Forecast":
+        sensor_forecast.render()
     elif active == "What-If Scenarios":
         scenarios.render()
     elif active == "Prediction & Alerts":

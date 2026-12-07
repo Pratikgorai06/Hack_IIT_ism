@@ -95,6 +95,7 @@ PAGES = [
     ("Cross-Section", "📐"),
     ("Hotspots", "🎯"),
     ("AI Forecast", "🤖"),
+    ("Real Sensor Forecast", "📡"),
     ("What-If Scenarios", "🎛️"),
     ("Prediction & Alerts", "⚠️"),
     ("Visualization Gallery", "🖼️"),
